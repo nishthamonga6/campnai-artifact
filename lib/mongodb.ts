@@ -43,3 +43,12 @@ export function isAdmin(req: Request): boolean {
   const pin = process.env.ADMIN_PIN;
   return !!pin && req.headers.get("x-admin-pin") === pin;
 }
+
+// A short reason the board can show, so setup problems are easy to spot.
+export function dbErrorCode(e: unknown): string {
+  const msg = e instanceof Error ? `${e.name} ${e.message}` : String(e);
+  if (msg.includes("MONGODB_URI is not set")) return "missing_uri";
+  if (/auth|bad auth|Authentication failed/i.test(msg)) return "auth_failed";
+  if (/ServerSelection|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|timed out|whitelist|IP/i.test(msg)) return "cannot_connect";
+  return "db_error";
+}

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { briefs } from "@/lib/mongodb";
+import { briefs, dbErrorCode } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +10,6 @@ export async function GET() {
     return NextResponse.json({ briefs: docs }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error(e);
-    return NextResponse.json({ error: "db_error" }, { status: 500 });
+    return NextResponse.json({ error: dbErrorCode(e) }, { status: 500 });
   }
 }

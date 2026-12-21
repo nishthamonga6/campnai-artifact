@@ -31,7 +31,7 @@ const PIN_KEY="briefboard.adminPin";
 const pinHeader=()=>{const p=localStorage.getItem(PIN_KEY);return p?{"x-admin-pin":p}:{}};
 async function api(method,url,body){
   const r=await fetch(url,{method,cache:"no-store",headers:{"Content-Type":"application/json",...pinHeader()},body:body===undefined?undefined:JSON.stringify(body)});
-  if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(new Error("HTTP "+r.status),{status:r.status,code:j.error})}
   return r.json();
 }
 const createDb=()=>{
@@ -282,6 +282,10 @@ draw();
     briefs=snap.docs.map(x=>{const v=x.data()||{};return {...v,id:v.id||x.id,cur:v.cur||{},version:v.version||1}});
     draw();
     const h=location.hash.slice(1);if(h&&!openId&&briefs.some(b=>b.id===h))openDetail(h);
-  },err=>{clearTimeout(timer);$("boardCount").textContent="Couldn't load the board. Reload the page to try again."});
+  },err=>{clearTimeout(timer);$("boardCount").textContent=({
+    missing_uri:"Couldn't load the board: MONGODB_URI isn't set on the server. Add it in Vercel → Settings → Environment Variables, then redeploy.",
+    auth_failed:"Couldn't load the board: MongoDB rejected the username or password in MONGODB_URI.",
+    cannot_connect:"Couldn't load the board: the server can't reach MongoDB. In Atlas → Network Access, allow 0.0.0.0/0.",
+  })[err&&err.code]||"Couldn't load the board. Reload the page to try again."});
 })();
 })();
