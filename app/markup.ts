@@ -41,9 +41,10 @@ export const MARKUP = `
     <div class="acts">
       <button type="button" id="dCopy">Copy for WhatsApp</button>
       <label>Status <select id="dStatus"></select></label>
-      <button type="button" id="dRebrief">Log a re-brief</button>
+      <button type="button" id="dRebrief">Edit brief</button>
     </div>
     <p class="msg" id="dMsg"></p>
+    <p class="sub">Anyone on the team can edit this brief. Each edit is saved as a new version with the editor's name.</p>
     <h3 class="sec">Version history</h3>
     <ul class="hist" id="dHist"></ul>
     <div class="acts"><button type="button" class="danger" id="dDel">Take off the board</button></div>
@@ -91,7 +92,11 @@ export const MARKUP = `
         <label class="f">Briefing document <small>Optional link</small><input id="briefDoc" type="url" inputmode="url" placeholder="https://docs.google.com/..."></label>
         <label class="f full">Must avoid<input id="avoid"></label>
         <label class="f full">Notes<textarea id="notes2"></textarea></label>
-        <label class="f full" id="changeWrap" hidden><span class="req">What changed?</span><input id="change" placeholder="Budget cut to ₹6L, added YouTube Shorts"></label>
+        <div class="f full" id="changeWrap" hidden><div class="grid">
+          <label class="f"><span class="req">Edited by</span><select id="editedBy"><option value="">Choose</option><option>Aditya</option><option>Shivanjali</option><option>Mahak</option><option>Neharika</option><option>Khushi</option><option>Nishtha</option></select></label>
+          <label class="f"><span class="req">What changed?</span><input id="change" placeholder="Budget cut to ₹6L, added YouTube Shorts"></label>
+          <label class="f full"><span><input type="checkbox" id="rebrief"> Client re-briefed: send it back to the team for new costs</span></label>
+        </div></div>
       </div></fieldset>
       <div class="miss" id="miss"></div>
       <div class="acts"><button type="submit" class="pri" id="saveBtn">Pin to board</button><button type="button" data-close>Cancel</button></div>

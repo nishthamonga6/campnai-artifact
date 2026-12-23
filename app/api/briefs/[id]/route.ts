@@ -22,8 +22,17 @@ export async function PUT(req: Request, { params }: Ctx) {
   try {
     const col = await briefs();
     const stored = await col.findOne({ id });
+    // Anyone can edit a brief, so two people may edit the same one at once.
+    // Each save must be the next version of what's stored; otherwise it was based on a stale copy.
+    if (stored && typeof body.version === "number" && body.version !== (stored.version ?? 0) + 1)
+      return bad("conflict", 409);
     const doc: Brief = { ...body, id, cost: guardBrandCost(req, body.cost, stored) };
-    await col.replaceOne({ id }, doc, { upsert: true });
+    const res = await col.replaceOne(
+      stored ? { id, version: stored.version } : { id },
+      doc,
+      { upsert: !stored },
+    );
+    if (stored && res.matchedCount === 0) return bad("conflict", 409);
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error(e);

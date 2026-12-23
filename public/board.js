@@ -27,7 +27,7 @@ const fmtTs=ms=>new Date(ms).toLocaleDateString("en-IN",{day:"numeric",month:"sh
 const todayStr=()=>{const t=new Date(),p=n=>String(n).padStart(2,"0");return `${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`};
 
 /* ---------- storage: MongoDB via API, same shape as the artifact's db ---------- */
-const PIN_KEY="briefboard.adminPin";
+const PIN_KEY="briefboard.adminPin",EDITOR_KEY="briefboard.editor";
 const pinHeader=()=>{const p=localStorage.getItem(PIN_KEY);return p?{"x-admin-pin":p}:{}};
 async function api(method,url,body){
   const r=await fetch(url,{method,cache:"no-store",headers:{"Content-Type":"application/json",...pinHeader()},body:body===undefined?undefined:JSON.stringify(body)});
@@ -213,7 +213,7 @@ $("f").addEventListener("input",checkForm);$("f").addEventListener("change",chec
 function openForm(b){
   editing=b||null;$("f").reset();$("raw").value="";$("fMsg").textContent="";$("fillMsg").textContent="";
   if(b){const d=b.cur;FIELDS.forEach(k=>$(k).value=d[k]??"");$("briefDoc").value=costOf(b).briefDoc||"";setPicked("typeChips",d.types);setPicked("platChips",d.platforms);setPicked("tierChips",d.tiers);
-    $("fTitle").textContent="Re-brief: "+(d.brand||"");$("fSub").textContent=`Edit what changed. It saves as v${b.version+1} on the same note.`;$("saveBtn").textContent="Save re-brief";$("changeWrap").hidden=false;$("change").value=""}
+    $("fTitle").textContent="Edit: "+(d.brand||"");$("fSub").textContent=`Anyone on the team can edit this brief. It saves as v${b.version+1} on the same note, with your name in the history.`;$("saveBtn").textContent="Save changes";$("changeWrap").hidden=false;$("change").value="";$("rebrief").checked=false;$("editedBy").value=localStorage.getItem(EDITOR_KEY)||""}
   else{$("fTitle").textContent="Pin a new brief";$("fSub").textContent="Fill this during or right after the client call.";$("saveBtn").textContent="Pin to board";$("changeWrap").hidden=true}
   $("detail").hidden=true;$("formOv").hidden=false;document.body.style.overflow="hidden";checkForm();
 }
@@ -227,15 +227,17 @@ $("f").addEventListener("submit",async e=>{
   e.preventDefault();const msg=$("fMsg");
   if(!db){msg.textContent="The board's storage isn't available. Reload the page and try again.";return}
   const d=formData();if(!d.brand){msg.textContent="Add the brand first.";$("brand").focus();return}
+  if(editing&&!$("editedBy").value){msg.textContent="Choose your name, so the team knows who edited it.";$("editedBy").focus();return}
   if(editing&&!$("change").value.trim()){msg.textContent="Say what changed, so the team can see it in the history.";$("change").focus();return}
   if(!d.perCreator&&d.perAuto)d.perCreator=d.perAuto;delete d.perAuto;
-  const now=Date.now(),by=d.capturedBy||"";const bd=$("briefDoc").value.trim();if(bd&&!/^https:\/\//.test(bd)){msg.textContent="The briefing document link should start with https://";return}
+  const now=Date.now(),by=editing?$("editedBy").value:(d.capturedBy||"");const bd=$("briefDoc").value.trim();if(bd&&!/^https:\/\//.test(bd)){msg.textContent="The briefing document link should start with https://";return}
   $("saveBtn").disabled=true;msg.textContent="Saving…";
   try{
     if(editing){
       const v=editing.version+1;
-      const hist=[...(editing.history||[]),{v,at:now,by,change:$("change").value.trim()}];
-      await db.doc("briefs/"+editing.id).set({id:editing.id,createdAt:editing.createdAt,updatedAt:now,status:"With team",version:v,cur:d,cost:{...costOf(editing),briefDoc:bd||costOf(editing).briefDoc||""},history:hist});
+      const rb=$("rebrief").checked;localStorage.setItem(EDITOR_KEY,by);
+      const hist=[...(editing.history||[]),{v,at:now,by,change:(rb?"Re-brief: ":"")+$("change").value.trim()}];
+      await db.doc("briefs/"+editing.id).set({id:editing.id,createdAt:editing.createdAt,updatedAt:now,status:rb?"With team":editing.status,version:v,cur:d,cost:{...costOf(editing),briefDoc:bd||costOf(editing).briefDoc||""},history:hist});
       const id=editing.id;editing=null;$("f").reset();$("formOv").hidden=true;openDetail(id);$("dMsg").textContent=`Saved as v${v}. Copy the new summary and send it for confirmation.`;
     }else{
       const id=newId();
@@ -248,7 +250,7 @@ $("f").addEventListener("submit",async e=>{
         else $("dMsg").append(sheetMsg(r.code));
       }catch(err){$("dMsg").append(sheetMsg("error"))}
     }
-  }catch(err){msg.textContent="Couldn't save. Check your connection and try again."}
+  }catch(err){msg.textContent=err&&err.code==="conflict"?"Someone else edited this brief while you had it open. Close this form, reopen the brief to see their changes, then make your edit again.":"Couldn't save. Check your connection and try again."}
   finally{$("saveBtn").disabled=false}
 });
 
