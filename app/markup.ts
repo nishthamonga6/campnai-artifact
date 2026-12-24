@@ -74,7 +74,7 @@ export const MARKUP = `
       </div></fieldset>
       <fieldset><legend>Creators and audience</legend><div class="grid">
         <label class="f"><span class="req">Niche or category</span><input id="niche"></label>
-        <label class="f"><span class="req">No. of creators</span><input id="count" type="number" inputmode="numeric" min="0"></label>
+        <label class="f"><span>No. of creators</span><input id="count" type="number" inputmode="numeric" min="0"></label>
         <div class="f full"><b style="font-size:14px">Creator tier</b><div class="chips" id="tierChips"></div></div>
         <label class="f">Audience age<input id="age" placeholder="22–35"></label>
         <label class="f">Audience gender<select id="gender"><option value="">Any</option><option>Mostly male</option><option>Mostly female</option><option>Balanced</option></select></label>
@@ -82,9 +82,9 @@ export const MARKUP = `
         <label class="f">Languages<input id="lang"></label>
       </div></fieldset>
       <fieldset><legend>Budget and timing</legend><div class="grid">
-        <label class="f"><span class="req">Total budget (₹)</span><input id="budget" type="number" inputmode="numeric" min="0"></label>
-        <label class="f"><span class="req">Budget per creator (₹)</span><input id="perCreator" type="number" inputmode="numeric" min="0"><span class="hint" id="perHint"></span></label>
-        <label class="f"><span class="req">First list due by</span><input id="listDue" type="date"></label>
+        <label class="f"><span>Total budget (₹)</span><input id="budget" type="number" inputmode="numeric" min="0"></label>
+        <label class="f"><span>Budget per creator (₹)</span><input id="perCreator" type="number" inputmode="numeric" min="0"><span class="hint" id="perHint"></span></label>
+        <label class="f"><span>First list due by</span><input id="listDue" type="date"></label>
         <label class="f">Go-live date<input id="golive" type="date"></label>
       </div></fieldset>
       <fieldset><legend>Guardrails</legend><div class="grid">

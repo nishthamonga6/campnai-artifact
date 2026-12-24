@@ -17,7 +17,7 @@ const FLOW=["With team","With Aditya","Shared with client"];
 const FLOWTXT={"With team":"Team adds profiles and internal costs","With Aditya":"Aditya adds brand costs","Shared with client":"Shortlist with pricing sent to the client"};
 const COLOR=Object.fromEntries(STATUS);
 const FIELDS=["brand","campaign","poc","capturedBy","objective","deliverables","niche","count","age","gender","geo","lang","budget","perCreator","listDue","golive","approver","avoid","notes2"];
-const REQ=[["brand","Brand"],["campaign","Campaign name"],["poc","POC name"],["objective","Objective"],["platforms","Platforms"],["deliverables","Deliverables"],["niche","Niche"],["count","No. of creators"],["budget","Total budget"],["perCreator","Budget per creator"],["listDue","List due date"],["approver","Final approver"]];
+const REQ=[["brand","Brand"],["campaign","Campaign name"],["poc","POC name"],["objective","Objective"],["platforms","Platforms"],["deliverables","Deliverables"],["niche","Niche"],["approver","Final approver"]];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr=n=>"₹"+Number(n).toLocaleString("en-IN");
 const short=n=>{n=+n;return n>=1e7?"₹"+(n/1e7).toFixed(1).replace(/\.0$/,"")+"Cr":n>=1e5?"₹"+(n/1e5).toFixed(1).replace(/\.0$/,"")+"L":n>=1e3?"₹"+Math.round(n/1e3)+"K":"₹"+n};
@@ -203,7 +203,7 @@ function formData(){const d={};FIELDS.forEach(k=>d[k]=$(k).value.trim());d.types
   if(!d.perCreator&&+d.budget>0&&+d.count>0){d.perAuto=String(Math.round(+d.budget/+d.count))}return d}
 function checkForm(){
   const d=formData();
-  const miss=REQ.filter(([k])=>k==="platforms"?!d.platforms.length:k==="perCreator"?!(d.perCreator||d.perAuto):!d[k]).map(r=>r[1]);
+  const miss=REQ.filter(([k])=>k==="platforms"?!d.platforms.length:!d[k]).map(r=>r[1]);
   const m=$("miss");
   if(miss.length){m.className="miss";m.textContent="";const b=document.createElement("b");b.textContent="Ask before you hang up: ";m.append(b,miss.join(", "))}
   else{m.className="miss done";m.textContent="Brief is complete."}
